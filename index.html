@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NMIET Library – LibraSmart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* ------- CSS variables (light/dark) ------- */
+:root{
+  --bg:#fafafa; --bg-sec:#fff; --text:#212529; --muted:#6c757d;
+  --accent:#2c3e50; --accent-hover:#34495e; --success:#27ae60; --danger:#e74c3c;
+  --card:#fff; --border:#dee2e6;
+}
+[data-theme="dark"]{
+  --bg:#1e1e1e; --bg-sec:#252526; --text:#e0e0e0; --muted:#b0b0b0;
+  --accent:#ecf0f1; --accent-hover:#d5d8dc; --success:#2ecc71; --danger:#c0392b;
+  --card:#2c2c2c; --border:#575757;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+a{text-decoration:none;color:inherit;}
+/* Sticky glass header */
+.site-header{
+  position:sticky;top:0;background:var(--bg-sec);z-index:100;border-bottom:1px solid var(--border);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.header-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;max-width:1280px;margin:auto;}
+.logo{display:flex;align-items:center;gap:.5rem;font-size:1.5rem;font-weight:700;color:var(--accent);}
+.logo svg{width:32px;height:32px;}
+.subtitle{color:var(--muted);font-size:.9rem;}
+/* Nav */
+.nav-links{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap;}
+.nav-links a{font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--accent-hover);}
+/* Theme toggle */
+.theme-toggle{background:none;border:none;color:var(--text);font-size:1.2rem;cursor:pointer;padding:0.5rem;border-radius:4px;transition:background .2s;}
+/* Hero */
+.hero{padding:3rem 2rem;text-align:center;background:linear-gradient(135deg,#e8edf5,#fff);color:var(--text);}
+.hero h1{font-size:2.2rem;margin-bottom .5rem;}
+.hero p{color:var(--muted);font-size:1rem;margin-bottom 2rem;}
+/* Category cards */
+.category-card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:1rem;text-align:center;transition:transform .2s,box-shadow .2s;cursor:pointer;}
+.category-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.15);}
+.category-card .icon{width:32px;height:32px;margin:0 auto .5rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.1));}
+/* Accordion */
+.accordiondetails{margin:.5rem 0;background:var(--card);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+.accordionsummary{padding:.5rem 1rem;cursor:pointer;display:flex;justify-space-between;align-items:center;}
+.accordionicon{width:1rem;height:1rem;transition:transform .2s;}
+.accordionsummary[aria-expanded="true"] .accordionicon{transform:rotate(180deg);}
+.accordioncontent{padding:0 1rem;max-height:0;overflow:hidden;transition:max-height .3s ease-out;}
+.accordioncontent.pane{padding:.5rem 1rem;}
+/* Modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s;}
+.modal[hidden]{opacity:1;visibility:visible;}
+.modal-inner{max-width:460px;width:90%;background:var(--card);padding:1.5rem;border-radius:6rem;position:relative;}
+.modal-close{position:absolute;top:.5rem;right:.5rem;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;}
+.success-modal{text-align:center;}
+.success-modal svg{width:40px;height:40px;margin:0 auto 1rem;}
+/* Toast */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:.75rem 1.25rem;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:transform .4s;z-index:1000;}.toast.show{transform:translateX(-50%) translateY(0);}
+/* Mobile */
+@media (max-width:600px){.nav-links{display:none;}.search-box{flex-direction:column;}.search-box button{width:100%;border-left:none;border-radius:4px;}}
+
+.home-page {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.welcome-box {
+    width: 100%;
+    max-width: 1000px;
+    padding: 80px 25px;
+    text-align: center;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0d47a1, #2196f3);
+    color: white;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.welcome-box h1 {
+    font-size: 40px;
+    margin-bottom: 20px;
+}
+
+.welcome-box p {
+    font-size: 17px;
+    margin-bottom: 20px;
+    line-height: 1.7;
+}
+
+.welcome-btn {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 8px;
+    background: white;
+    color: #0d47a1;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.welcome-btn:hover {
+    background: #e3f2fd;
+}
+
+</style>
+</head>
+<body data-theme="light">
+<!-- ==== STICKY HEADER ==== -->
+<header class="site-header" aria-label="Main header">
+  <div class="header-inner">
+    <a href="#home" class="logo" aria-label="NMIET Library">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7h20l-8 5zM2 21l20-5-8 5z"/></svg>
+      NMIET Library
+    </a>
+    <span class="subtitle">Nutan Maharashtra Institute of Engineering Technology</span>
+    <div class="header-actions">
+      <button class="theme-toggle" aria-label="Toggle dark/light mode" id="themeToggle">🌙 / ☀️</button>
+      <a href="#categories" class="nav-btn">Browse Categories</a>
+    </div>
+  </div>
+  <nav class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#rules">Rules</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#sections">Sections</a></li>
+    <li><a href="#admin">Admin</a></li>
+  </nav>
+  <a href="#top" class="mobile-menu-trigger" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a>
+  <div class="mobile-overlay" id="mobileOverlay" hidden></div>
+</header>
+
+<!-- ==== HOME ==== -->
+<section id="home" style="padding:3rem 2rem;">
+  <h2>Welcome to NMIET Library</h2>
+  <p>Explore 300+ books across 10 subjects</p>
+  <a href="#categories" class="btn-primary">Browse Categories</a>
+  <a href="#rules" class="btn-secondary">Rules & Regulations</a>
+</section>
+
+<!-- ==== CATEGORIES ==== -->
+<section id="categories" style="padding:3rem 2rem;">
+  <h2>Browse by Subject</h2>
+  <p>Choose a category to see its books</p>
+  <div class="category-grid" id="categoryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;">
+    <!-- Populated by script -->
+  </div>
+</section>
+
+<!-- ==== RULES ==== -->
+<section id="rules" style="padding:3rem 2rem;">
+  <h2>Rules & Regulations</h2>
+  <p>Please read before borrowing</p>
+  <div class="accordion" id="accordionRules">
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Membership and ID card">
+        <span>Membership and ID card</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">All students and staff of NMIET are eligible for library membership. A valid college ID card must be presented at entry.</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Borrowing limit (3 books)">
+        <span>Borrowing limit (3 books)</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Each student may borrow a maximum of 3 books at any given time.</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Loan period (14 days)">
+        <span>Loan period (14 days)</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Borrowed books are valid for 14 days from the date of issue.</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Fine policy (Rs 2 per day after the due date)">
+        <span>Fine policy (Rs 2 per day after the due date)</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Overdue fines are Rs. 2 per day per book. Minimum fine is Rs. 2.</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Lost or damaged books">
+        <span>Lost or damaged books</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Report lost or damaged books immediately.</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Silence and behavior">
+        <span>Silence and behavior</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Maintain silence in the reading room and study areas.</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Reading room timings">
+        <span>Reading room timings</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Reading room is open 9 AM – 6 PM (Mon‑Fri).</div>
+    </div>
+    <div class="accordiondetails">
+      <div class="accordionsummary" role="button" aria-pressed="false" aria-label="Toggle Use of mobile phones and computers">
+        <span>Use of mobile phones and computers</span>
+        <svg class="accordionicon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5"/></svg>
+      </div>
+      <div class="accordioncontent pane">Mobile phones must be set to silent mode inside the library.</div>
+    </div>
+  </div>
+  <div class="actions" style="margin-top:1rem;">
+    <button class="btn-secondary" id="expandAllBtn">Expand all</button>
+    <button class="btn-secondary" id="collapseAllBtn">Collapse all</button>
+    <button class="btn-secondary" id="downloadRulesBtn">Download Rules</button>
+  </div>
+</section>
+
+<!-- ==== ABOUT ==== -->
+<section id="about" style="padding:3rem 2rem;">
+  <h2>About NMIET</h2>
+  <p>Our college and our library story</p>
+  <div class="tabs" id="tabsCollege">
+    <button class="tabbtn active" data-tab="history">History of College</button>
+    <button class="tabbtn" data-tab="library">History of Library</button>
+    <button class="tabbtn" data-tab="contact">Contact &amp; Timings</button>
+  </div>
+  <div id="historyTab" class="tabcontent active"><p><strong>1998:</strong> Foundation year – NMIET established with a vision to provide technical education.</p><p><strong>2005:</strong> First batch of engineering graduates.</p><p><strong>2018:</strong> Accreditation by NAAC with “A” grade.</p></div>
+  <div id="libraryTab" class="tabcontent"><p><strong>2002:</strong> Library started with a modest collection of 2,000 books in a single room.</p><p><strong>2010:</strong> New building inaugurated; dedicated library floor added.</p><p><strong>2022:</strong> Digital resources integrated; online catalogue launched.</p></div>
+  <div id="contactTab" class="tabcontent"><p><strong>Library Hours:</strong> 9 AM – 6 PM (Mon‑Fri)<br><strong>Librarian:</strong> Mr. A. Sharma<br><strong>Email:</strong> library@nieet.edu</p></div>
+</section>
+
+<!-- ==== SECTIONS ==== -->
+
+<section id="home" class="home-page">
+    <div class="welcome-box">
+        <h1>Welcome to NMIET Library</h1>
+
+        <p>
+            Nutan Maharashtra Institute of Engineering Technology
+        </p>
+
+        <p>
+            Explore 300+ books across 10 different subjects.
+            Discover knowledge, learn new skills and explore the
+            world of books.
+        </p>
+
+        <button onclick="navigateTo('categories')"
+                class="welcome-btn">
+            Explore Categories
+        </button>
+    </div>
+</section>
+
+
+<!-- ==== ADMIN ==== -->
+<section id="admin" style="display:none;padding:3rem 2rem;">
+  <h3>Admin (PIN 1234)</h3>
+  <input type="password" id="adminPin" placeholder="PIN">
+  <button id="adminBtn">Login</button>
+  <div id="adminContent"></div>
+</section>
+
+<!-- ==== SUCCESS MODAL ==== -->
+<div class="success-modal" id="successModal" role="dialog" aria-modal="true" hidden>
+  <div class="success-inner">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="var(--success)" aria-hidden="true"><path d="M24 2l-8 7h8l4-9-9 4-7-8 8-4 9-4 7 8-4 9 4-8 7 8-9 4 8z"/></svg>
+    <h2>Thanks for Purchasing !</h2>
+    <p id="successBookDetails"></p>
+    <button class="btn-ok" id="successOk">OK</button>
+  </div>
+</div>
+
+<!-- ==== TOAST CONTAINER ==== -->
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ==== CORE JS (inline, no external files needed) ==== -->
+<script>
+/* ==== Global state ==== */
+const LS_USER='libra_user', LS_BOOKS='libra_books', LS_LOANS='libra_loans', LS_THEME='libra_theme';
+let user=JSON.parse(localStorage.getItem(LS_USER))||null;
+let library=JSON.parse(localStorage.getItem(LS_BOOKS))||[];
+let loans=JSON.parse(localStorage.getItem(LS_LOANS))||[];
+let theme=localStorage.getItem(LS_THEME)||'light';
+document.body.setAttribute('data-theme',theme);
+
+/* ==== Helpers ==== */
+function $(s){return document.querySelector(s);}
+const $$=s=>document.querySelectorAll(s);
+function showToast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('#toast-container').append(t);t.offsetHeight;t.classList.add('show');setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},4000);}
+function fmtDate(d){return d?new Date(d).toLocaleString():'–';}
+function setTheme(t){document.body.setAttribute('data-theme',t);localStorage.setItem(LS_THEME,t);theme=t;}
+
+/* ==== Theme toggle ==== */
+document.getElementById('themeToggle').addEventListener('click',()=>setTheme(theme==='light'?'dark':'light'));
+
+/* ==== Render category grid (30 demo books across 10 categories) ==== */
+const categoryData={
+  History:['History of Modern India','The History of Ancient Egypt','SPQR: A History of Ancient Rome','The Mughal Empire','The Civil War: A Narrative','Guns, Germs, and Steel','Sapiens: A Brief History of Humankind','The Rise and Fall of the Third Reich','A People's History of the United States','Columbus: The Four Voyages'],
+  Science:['A Brief History of Time','The Selfish Gene','A Short History of Nearly Everything','The Origin of Species','Astrophysics for People in a Hurry','The Elegant Universe','The Blind Watchmaker','A Short History of Nearly Everything','The Cosmic Perspective','The Universe in a Nutshell'],
+  Technology:['Thermodynamics: An Engineering Approach','Strength of Materials','Electronics Fundamentals','Digital Design','Mechanics of Materials','Fluid Mechanics','Heat and Mass Transfer','Control Systems Engineering','Computer Organization and Architecture','Introduction to Finite Element Analysis'],
+  Mathematics:['The Art of Problem Solving','The Art of Computer Programming','Gödel, Escher, Bach','Zero: The Biography of a Dangerous Idea','The Music of the Primes','Fermat\'s Last Theorem','Journey Through Genius','How Not to Be Wrong','The Calculus Lifesaver','Naive Set Theory'],
+  ComputerScience:['Clean Code','Introduction to Algorithms','Python Crash Course','Design Patterns','Eloquent JavaScript','Artificial Intelligence: A Modern Approach','Head First Design Patterns','Code Complete','Grokking Algorithms','The Pragmatic Programmer'],
+  Fiction:['1984','Pride and Prejudice','The Great Gatsby','The Alchemist','Moby‑Dick','Jane Eyre','The Hobbit','Harry Potter and the Philosopher\'s Stone','The Catcher in the Rye','To Kill a Mockingbird'],
+  IndianLiterature:['Godan','Gitanjali','The God of Small Things','Malgudi Days','The White Tiger','Train to Pakistan','Midnight\'s Children','The Ministry of Utmost Happiness','A Suitable Boy','The Immigrant'],
+  SelfHelp:['Atomic Habits','Deep Work','The 7 Habits of Highly Effective People','Think and Grow Rich','How to Win Friends & Influence People','Man\'s Search for Meaning','Mindset','The Power of Now','Daring Greatly','Grit'],
+  Business:['Rich Dad Poor Dad','Zero to One','The Lean Startup','Good to Great','The Intelligent Investor','The Psychology of Money','Start with Why','Zero to IPO','The Hard Thing About Hard Things','Built to Last']
+};
+function renderCategoryGrid()
+function showCategoryBooks(category) {
+
+    const books = categoryData[category];
+
+    const home = document.getElementById('home');
+    const categories = document.getElementById('categories');
+
+    home.style.display = 'none';
+    categories.style.display = 'block';
+
+    const grid = document.getElementById('categoryGrid');
+
+    grid.innerHTML = `
+        <h2>${category} Books</h2>
+        <div class="book-list">
+            ${books.map((book, index) => `
+                <div class="category-card">
+                    <h3>${book}</h3>
+                    <p>Book ${index + 1}</p>
+                </div>
+            `).join('')}
+        </div>
+
+        <button class="welcome-btn"
+                onclick="navigateTo('categories')">
+            Back to Categories
+        </button>
+    `;
+
+    window.scrollTo(0, 0);
+}
+{
+  const grid=$('#categoryGrid');grid.innerHTML='';
+  Object.entries(categoryData).forEach(([cat,titles])=>{
+    const card=document.createElement('div');card.className='category-card';
+    card.innerHTML=`<div class="icon">${cat=== 'Science'?'🔬':cat==='Technology'?'💻':cat==='Mathematics'?'📐':cat==='Fiction'?'📖':cat==='IndianLiterature'?'📚':cat==='SelfHelp'?'🧸':cat==='Business'?'💼':'📘'}</div><h3>${cat}</h3><p>${titles.length} books</p><button class="explore-btn">Explore</button>`;
+   card.querySelector('.explore-btn').addEventListener('click', () => {
+    showCategoryBooks(cat);
+  });
+}
+
+
+/* ==== Navigate / Router ==== */
+
+let currentView = 'home';
+
+function navigateTo(view) {
+
+    currentView = view;
+
+    // Update browser URL
+    history.pushState(null, null, '#' + view);
+
+    // Hide all main sections
+    document.querySelectorAll(
+        'body > section[id]'
+    ).forEach(section => {
+        section.style.display = 'none';
+    });
+
+    // Show selected section
+    if (view === 'home' ||
+        view === 'categories' ||
+        view === 'rules' ||
+        view === 'about' ||
+        view === 'sections' ||
+        view === 'admin') {
+
+        const selected = document.getElementById(view);
+
+        if (selected) {
+            selected.style.display = 'block';
+        }
+    }
+
+    // Display categories when Categories is clicked
+    if (view === 'categories') {
+        renderCategoryGrid();
+    }
+
+    // Active navigation
+    document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle(
+            'active',
+            a.getAttribute('href') === '#' + view
+        );
+    });
+
+    // Close mobile menu
+    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('mobileOverlay').hidden = true;
+
+    window.scrollTo(0, 0);
+}
+
+function initRouter() {
+
+    const hash = window.location.hash.replace('#', '');
+
+    navigateTo(hash || 'home');
+
+    window.addEventListener('popstate', () => {
+        const view = window.location.hash.replace('#', '') || 'home';
+        navigateTo(view);
+    });
+
+    window.addEventListener('hashchange', () => {
+        const view = window.location.hash.replace('#', '') || 'home';
+        if (view !== currentView) {
+            navigateTo(view);
+        }
+    });
+}
+
+initRouter();
+/* ==== Nav link clicks ==== */
+document.querySelectorAll('.nav-links a, .nav-btn').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const v=a.dataset.section||a.dataset.view;
+    navigateTo(v);
+  });
+});
+
+/* ==== Rules accordion ==== */
+document.querySelectorAll('.accordionsummary').forEach(sum=>{
+  sum.addEventListener('click',()=>{
+    const open=sum.getAttribute('aria-pressed')==='true';
+    sum.setAttribute('aria-pressed',!open);
+    sum.nextElementSibling.classList.toggle('pane');
+    sum.querySelector('.accordionicon').style.transform=open?'rotate(0deg)':'rotate(180deg)';
+  });
+});
+document.getElementById('expandAllBtn')?.addEventListener('click',()=>document.querySelectorAll('.accordioncontent').forEach(p=>p.classList.add('pane')));
+document.getElementById('collapseAllBtn')?.addEventListener('click',()=>document.querySelectorAll('.accordioncontent').forEach(p=>p.classList.remove('pane')));
+
+/* ==== Tabs about ==== */
+document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  document.querySelectorAll('.tabcontent').forEach(x=>x.classList.remove('active'));
+  document.getElementById(b.dataset.tab+'Tab').classList.add('active');
+}));
+
+/* ==== Success modal ==== */
+document.getElementById('successOk')?.addEventListener('click',()=>{document.getElementById('successModal').hidden=true;});
+/* ==== Mobile menu ==== */
+document.querySelector('.mobile-menu-trigger')?.addEventListener('click',()=>{
+  document.getElementById('navLinks').classList.toggle('open');
+  document.getElementById('mobileOverlay').hidden=document.getElementById('mobileOverlay').hidden?false:true;
+});
+document.getElementById('mobileOverlay')?.addEventListener('click',()=>{
+  document.getElementById('navLinks').classList.remove('open');
+  document.getElementById('mobileOverlay').hidden=true;
+});
+</script>
+</body>
+</html>
